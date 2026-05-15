@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coaching Manager">
+<meta name="theme-color" content="#2563eb">
+<title>Coaching Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#2563eb;--blue-l:#dbeafe;--blue-d:#1e3a8a;--green:#16a34a;--green-l:#dcfce7;--red:#dc2626;--red-l:#fee2e2;--amber:#d97706;--amber-l:#fef3c7;--gray:#6b7280;--border:#e5e7eb;--bg:#f9fafb}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:#111827;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;transition:opacity .15s}
+button:hover{opacity:.85}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:9px 12px;width:100%;background:#fff;color:#111827}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-gray{background:#e5e7eb;color:#374151}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.auth-box{background:#fff;border-radius:16px;padding:32px;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.auth-logo{font-size:32px;text-align:center;margin-bottom:8px}
+.auth-title{font-size:20px;font-weight:700;text-align:center;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--gray);text-align:center;margin-bottom:24px}
+.auth-box label{font-size:12px;font-weight:600;color:var(--gray);display:block;margin-bottom:4px;margin-top:14px}
+.auth-btn{width:100%;padding:12px;font-size:15px;margin-top:20px}
+.auth-err{background:var(--red-l);color:var(--red);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:12px;display:none}
+
+/* LAYOUT */
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:16px;font-weight:700;flex:1}
+.topbar-user{font-size:11px;opacity:.8}
+.logout-btn{background:rgba(255,255,255,.2);color:#fff;padding:5px 10px;font-size:12px}
+.content{flex:1;padding:16px;max-width:900px;margin:0 auto;width:100%}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-radius:12px;padding:4px;gap:3px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tab{flex:1;padding:9px 4px;border-radius:8px;background:transparent;color:var(--gray);font-size:13px;font-weight:600;border:none;transition:all .15s}
+.tab.active{background:var(--blue);color:#fff}
+
+/* CARDS */
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.row .inp-wrap{flex:1;min-width:120px}
+.row label{font-size:12px;font-weight:600;color:var(--gray);display:block;margin-bottom:4px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid}
+.badge-blue{background:var(--blue-l);border-color:var(--blue);color:var(--blue-d)}
+.badge-green{background:var(--green-l);border-color:var(--green);color:#14532d}
+.badge-red{background:var(--red-l);border-color:var(--red);color:#450a0a}
+.badge-amber{background:var(--amber-l);border-color:var(--amber);color:#78350f}
+
+/* LIST ITEMS */
+.list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.list-item:last-child{border:none}
+.list-item-name{flex:1;font-weight:600}
+.list-item-sub{font-size:11px;color:var(--gray);margin-top:1px}
+
+/* ATTENDANCE GRID */
+.att-grid{overflow-x:auto}
+.att-table{border-collapse:collapse;width:100%;min-width:400px;font-size:12px}
+.att-table th{background:#f3f4f6;padding:8px 6px;text-align:center;border:1px solid var(--border);font-weight:700;font-size:11px;white-space:nowrap}
+.att-table td{border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle}
+.att-table td.name-col{text-align:left;padding:6px 10px;font-weight:600;min-width:120px}
+.att-btn{width:32px;height:32px;border-radius:6px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--border);background:#fff;cursor:pointer;transition:all .15s}
+.att-btn.P{background:#dcfce7;border-color:var(--green);color:var(--green)}
+.att-btn.A{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.att-btn.L{background:var(--amber-l);border-color:var(--amber);color:var(--amber)}
+
+/* PROGRESS */
+.exam-card{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.exam-card-title{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.marks-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;flex-wrap:wrap}
+.marks-row .student-name{width:120px;font-weight:600;flex-shrink:0}
+.marks-input{width:70px;text-align:center;padding:6px}
+.out-of{font-size:12px;color:var(--gray)}
+
+/* REPORT */
+.report-table{border-collapse:collapse;width:100%;font-size:12px}
+.report-table th{background:#f3f4f6;padding:8px;border:1px solid var(--border);font-weight:700;text-align:center}
+.report-table td{border:1px solid var(--border);padding:7px 8px;text-align:center}
+.report-table td.name-col{text-align:left;font-weight:600}
+.pct-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:3px}
+.pct-fill{height:100%;border-radius:3px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.modal-btns button{flex:1;padding:10px}
+
+/* ADMIN */
+.teacher-item{display:flex;align-items:center;gap:8px;padding:10px;background:#f9fafb;border-radius:8px;margin-bottom:6px}
+.teacher-item-info{flex:1}
+.teacher-item-name{font-weight:700;font-size:13px}
+.teacher-item-email{font-size:11px;color:var(--gray)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* LOADING */
+.loading{text-align:center;padding:40px;color:var(--gray);font-size:14px}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.empty{text-align:center;padding:30px;color:var(--gray);font-size:13px}
+
+/* MONTH NAV */
+.month-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.month-nav button{background:var(--blue-l);color:var(--blue-d);padding:6px 12px}
+.month-label{font-size:15px;font-weight:700;flex:1;text-align:center}
+
+/* CLASS SELECTOR */
+.class-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.class-pill{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--gray)}
+.class-pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+@media(max-width:600px){
+  .content{padding:10px}
+  .row{flex-direction:column}
+  .row .inp-wrap{min-width:unset}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">🏫</div>
+    <div class="auth-title">Coaching Manager</div>
+    <div class="auth-sub">Attendance & Progress Tracker</div>
+    <label>Email</label>
+    <input type="email" id="auth-email" placeholder="your@email.com">
+    <label>Password</label>
+    <input type="password" id="auth-pass" placeholder="Password">
+    <button class="btn-blue auth-btn" onclick="doLogin()">Login</button>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">🏫 Coaching Manager</div>
+      <div class="topbar-user" id="user-label"></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+  <div class="content">
+    <div class="tabs" id="main-tabs">
+      <button class="tab active" onclick="goTab('attendance')">📋 Attendance</button>
+      <button class="tab" onclick="goTab('progress')">📊 Progress</button>
+      <button class="tab" onclick="goTab('report')">📄 Report</button>
+      <button class="tab admin-only" onclick="goTab('admin')" style="display:none">⚙️ Admin</button>
+    </div>
+
+    <!-- ATTENDANCE TAB -->
+    <div id="tab-attendance">
+      <div class="card">
+        <div class="month-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+          <div class="month-label" id="month-label"></div>
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="class-pills" id="att-class-pills"></div>
+      </div>
+      <div id="att-content"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </div>
+
+    <!-- PROGRESS TAB -->
+    <div id="tab-progress" style="display:none">
+      <div class="card">
+        <div class="card-title">📊 Exams & Marks</div>
+        <div class="class-pills" id="prog-class-pills"></div>
+        <button class="btn-blue btn-sm" onclick="showAddExam()" id="add-exam-btn" style="display:none">+ Add Exam</button>
+      </div>
+      <div id="prog-content"><div class="empty">Select a class above</div></div>
+    </div>
+
+    <!-- REPORT TAB -->
+    <div id="tab-report" style="display:none">
+      <div class="card">
+        <div class="card-title">📄 Monthly Report</div>
+        <div class="month-nav">
+          <button onclick="changeReportMonth(-1)">◀</button>
+          <div class="month-label" id="report-month-label"></div>
+          <button onclick="changeReportMonth(1)">▶</button>
+        </div>
+        <div class="class-pills" id="report-class-pills"></div>
+      </div>
+      <div id="report-content"><div class="empty">Select a class above</div></div>
+    </div>
+
+    <!-- ADMIN TAB -->
+    <div id="tab-admin" style="display:none">
+      <!-- Classes -->
+      <div class="card">
+        <div class="card-title">📚 Classes</div>
+        <div id="class-list"></div>
+        <div class="row" style="margin-top:10px">
+          <div class="inp-wrap"><label>Class Name</label><input id="inp-class" placeholder="e.g. Class 9"></div>
+          <div class="inp-wrap"><label>Time</label><input id="inp-class-time" placeholder="e.g. 6:00-7:00 PM"></div>
+          <button class="btn-blue" style="margin-bottom:0;align-self:flex-end" onclick="addClass()">Add</button>
+        </div>
+      </div>
+      <!-- Students -->
+      <div class="card">
+        <div class="card-title">👨‍🎓 Students</div>
+        <div class="class-pills" id="stu-class-pills"></div>
+        <div id="student-list"></div>
+        <div class="row" style="margin-top:10px" id="add-student-row" style="display:none">
+          <div class="inp-wrap"><label>Student Name</label><input id="inp-stu-name" placeholder="Student name"></div>
+          <div class="inp-wrap"><label>Guardian Phone</label><input id="inp-stu-phone" placeholder="01XXXXXXXXX"></div>
+          <button class="btn-blue" style="align-self:flex-end" onclick="addStudent()">Add</button>
+        </div>
+      </div>
+      <!-- Teachers -->
+      <div class="card">
+        <div class="card-title">👤 Teachers</div>
+        <div id="teacher-list-admin"></div>
+        <div class="row" style="margin-top:10px">
+          <div class="inp-wrap"><label>Email</label><input id="inp-t-email" placeholder="teacher@email.com" type="email"></div>
+          <div class="inp-wrap"><label>Password</label><input id="inp-t-pass" placeholder="Min 6 chars" type="password"></div>
+          <div class="inp-wrap"><label>Name</label><input id="inp-t-name" placeholder="Teacher name"></div>
+          <button class="btn-blue" style="align-self:flex-end" onclick="addTeacher()">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal" style="display:none" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div class="modal-btns" id="modal-btns"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, collection, addDoc, deleteDoc, updateDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZQoamXsP02c8_PbmGNcPv86vWX6P5TOE",
+  authDomain: "attendance-and-progress.firebaseapp.com",
+  projectId: "attendance-and-progress",
+  storageBucket: "attendance-and-progress.firebasestorage.app",
+  messagingSenderId: "215508008220",
+  appId: "1:215508008220:web:2cd96a53dc7c3418140ed9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// STATE
+let currentUser = null;
+let isAdmin = false;
+let classes = [];
+let students = {};
+let teachers = [];
+let curMonth = new Date();
+let reportMonth = new Date();
+let selAttClass = null;
+let selProgClass = null;
+let selReportClass = null;
+let selStuClass = null;
+let attData = {};
+let exams = [];
+let examMarks = {};
+
+// UTILS
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+function showLoading(id) {
+  document.getElementById(id).innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+}
+
+function monthKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function monthLabel(d) {
+  return d.toLocaleDateString('en-BD', {month:'long', year:'numeric'});
+}
+
+function daysInMonth(d) {
+  return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+
+window.closeModal = closeModal;
+
+// AUTH
+window.doLogin = async function() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pass = document.getElementById('auth-pass').value;
+  const errEl = document.getElementById('auth-err');
+  errEl.style.display = 'none';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Login failed. Check email and password.';
+  }
+};
+
+window.doLogout = async function() {
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    // Check role
+    const uDoc = await getDoc(doc(db, 'users', user.uid));
+    if (uDoc.exists()) {
+      isAdmin = uDoc.data().role === 'admin';
+    } else {
+      // First user = admin
+      await setDoc(doc(db, 'users', user.uid), {email: user.email, name: 'Admin', role: 'admin'});
+      isAdmin = true;
+    }
+    document.getElementById('user-label').textContent = isAdmin ? 'Admin' : 'Teacher';
+    if (isAdmin) {
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
+    }
+    await loadAll();
+    updateMonthLabels();
+    renderAttClassPills();
+    renderProgClassPills();
+    renderReportClassPills();
+    if (isAdmin) renderAdminTab();
+  } else {
+    currentUser = null;
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+});
+
+// LOAD ALL DATA
+async function loadAll() {
+  // Classes
+  const cSnap = await getDocs(collection(db, 'classes'));
+  classes = [];
+  cSnap.forEach(d => classes.push({id: d.id, ...d.data()}));
+  classes.sort((a,b) => (a.order||0)-(b.order||0));
+  // Students per class
+  students = {};
+  for (const cl of classes) {
+    const sSnap = await getDocs(collection(db, 'classes', cl.id, 'students'));
+    students[cl.id] = [];
+    sSnap.forEach(d => students[cl.id].push({id: d.id, ...d.data()}));
+    students[cl.id].sort((a,b) => a.name.localeCompare(b.name));
+  }
+  // Teachers
+  const tSnap = await getDocs(query(collection(db, 'users'), where('role','==','teacher')));
+  teachers = [];
+  tSnap.forEach(d => teachers.push({id: d.id, ...d.data()}));
+}
+
+// TABS
+window.goTab = function(tab) {
+  ['attendance','progress','report','admin'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((b,i) => {
+    b.classList.toggle('active', ['attendance','progress','report','admin'][i]===tab);
+  });
+  if (tab==='attendance') renderAttendance();
+  if (tab==='progress') renderProgress();
+  if (tab==='report') renderReport();
+  if (tab==='admin') renderAdminTab();
+};
+
+// ============ ATTENDANCE ============
+function updateMonthLabels() {
+  document.getElementById('month-label').textContent = monthLabel(curMonth);
+  document.getElementById('report-month-label').textContent = monthLabel(reportMonth);
+}
+
+window.changeMonth = function(dir) {
+  curMonth = new Date(curMonth.getFullYear(), curMonth.getMonth()+dir, 1);
+  updateMonthLabels();
+  if (selAttClass) loadAttendance();
+};
+
+function renderAttClassPills() {
+  const el = document.getElementById('att-class-pills');
+  if (!classes.length) { el.innerHTML = '<span style="font-size:12px;color:var(--gray)">No classes yet. Admin can add from Admin tab.</span>'; return; }
+  el.innerHTML = classes.map(c =>
+    `<button class="class-pill${selAttClass===c.id?' active':''}" onclick="selectAttClass('${c.id}')">${c.name}</button>`
+  ).join('');
+}
+
+window.selectAttClass = function(id) {
+  selAttClass = id;
+  renderAttClassPills();
+  loadAttendance();
+};
+
+async function loadAttendance() {
+  if (!selAttClass) return;
+  showLoading('att-content');
+  const mk = monthKey(curMonth);
+  const stus = students[selAttClass] || [];
+  const days = daysInMonth(curMonth);
+
+  // Load attendance docs
+  attData = {};
+  try {
+    const attRef = doc(db, 'attendance', selAttClass + '_' + mk);
+    const attSnap = await getDoc(attRef);
+    if (attSnap.exists()) attData = attSnap.data().records || {};
+  } catch(e) {}
+
+  renderAttendanceGrid(stus, days);
+}
+
+function renderAttendanceGrid(stus, days) {
+  if (!stus.length) {
+    document.getElementById('att-content').innerHTML = '<div class="empty">No students in this class. Add from Admin tab.</div>';
+    return;
+  }
+
+  const dayNums = Array.from({length: days}, (_,i) => i+1);
+  let html = '<div class="att-grid"><table class="att-table"><thead><tr><th>Student</th>';
+  dayNums.forEach(d => html += `<th>${d}</th>`);
+  html += '<th>P</th><th>A</th><th>%</th></tr></thead><tbody>';
+
+  stus.forEach(stu => {
+    html += `<tr><td class="name-col">${stu.name}</td>`;
+    let p=0, a=0, total=0;
+    dayNums.forEach(d => {
+      const val = (attData[stu.id] && attData[stu.id][d]) || '';
+      if (val==='P') p++;
+      if (val==='A') a++;
+      if (val) total++;
+      const icon = val==='P'?'✓':val==='A'?'✗':val==='L'?'L':'';
+      html += `<td><button class="att-btn ${val}" onclick="cycleAtt('${stu.id}',${d})">${icon}</button></td>`;
+    });
+    const pct = total ? Math.round(p/total*100) : 0;
+    const pctColor = pct>=75?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+    html += `<td><span class="badge badge-green">${p}</span></td><td><span class="badge badge-red">${a}</span></td><td style="font-weight:700;color:${pctColor}">${pct}%</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('att-content').innerHTML = html;
+}
+
+window.cycleAtt = async function(stuId, day) {
+  const cur = (attData[stuId] && attData[stuId][day]) || '';
+  const next = cur===''?'P':cur==='P'?'A':cur==='A'?'L':'';
+  if (!attData[stuId]) attData[stuId] = {};
+  if (next==='') delete attData[stuId][day];
+  else attData[stuId][day] = next;
+
+  // Save to Firestore
+  const mk = monthKey(curMonth);
+  const attRef = doc(db, 'attendance', selAttClass + '_' + mk);
+  await setDoc(attRef, {classId: selAttClass, month: mk, records: attData}, {merge:true});
+
+  const stus = students[selAttClass] || [];
+  renderAttendanceGrid(stus, daysInMonth(curMonth));
+};
+
+// ============ PROGRESS ============
+function renderProgClassPills() {
+  const el = document.getElementById('prog-class-pills');
+  el.innerHTML = classes.map(c =>
+    `<button class="class-pill${selProgClass===c.id?' active':''}" onclick="selectProgClass('${c.id}')">${c.name}</button>`
+  ).join('');
+}
+
+window.selectProgClass = async function(id) {
+  selProgClass = id;
+  renderProgClassPills();
+  document.getElementById('add-exam-btn').style.display = '';
+  await loadExams();
+};
+
+async function loadExams() {
+  if (!selProgClass) return;
+  showLoading('prog-content');
+  const snap = await getDocs(collection(db, 'classes', selProgClass, 'exams'));
+  exams = [];
+  snap.forEach(d => exams.push({id: d.id, ...d.data()}));
+  exams.sort((a,b) => (a.date||'').localeCompare(b.date||''));
+
+  // Load marks
+  examMarks = {};
+  for (const ex of exams) {
+    const mSnap = await getDocs(collection(db, 'classes', selProgClass, 'exams', ex.id, 'marks'));
+    examMarks[ex.id] = {};
+    mSnap.forEach(d => examMarks[ex.id][d.id] = d.data().marks);
+  }
+  renderExams();
+}
+
+function renderExams() {
+  const stus = students[selProgClass] || [];
+  if (!exams.length) {
+    document.getElementById('prog-content').innerHTML = '<div class="empty">No exams yet. Click "+ Add Exam" to add one.</div>';
+    return;
+  }
+  let html = '';
+  exams.forEach(ex => {
+    html += `<div class="card exam-card">
+      <div class="exam-card-title">
+        <span>📝 ${ex.subject} — ${ex.date||''} <span class="badge badge-blue">Out of ${ex.total}</span></span>
+        ${isAdmin?`<button class="btn-red btn-sm" onclick="deleteExam('${ex.id}')">Delete</button>`:''}
+      </div>`;
+    stus.forEach(stu => {
+      const marks = examMarks[ex.id] && examMarks[ex.id][stu.id] !== undefined ? examMarks[ex.id][stu.id] : '';
+      const pct = marks!=='' ? Math.round(marks/ex.total*100) : null;
+      const pctColor = pct===null?'':pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+      html += `<div class="marks-row">
+        <span class="student-name">${stu.name}</span>
+        <input class="marks-input" type="number" min="0" max="${ex.total}" value="${marks}" placeholder="—"
+          onchange="saveMarks('${ex.id}','${stu.id}',this.value,'${ex.total}')">
+        <span class="out-of">/ ${ex.total}</span>
+        ${pct!==null?`<span style="font-weight:700;color:${pctColor};font-size:12px">${pct}%</span>`:''}
+      </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('prog-content').innerHTML = html;
+}
+
+window.saveMarks = async function(examId, stuId, val, total) {
+  const num = parseFloat(val);
+  if (isNaN(num) || num < 0 || num > parseFloat(total)) { toast('Invalid marks!'); return; }
+  await setDoc(doc(db, 'classes', selProgClass, 'exams', examId, 'marks', stuId), {marks: num});
+  if (!examMarks[examId]) examMarks[examId] = {};
+  examMarks[examId][stuId] = num;
+  toast('Marks saved!');
+};
+
+window.deleteExam = async function(examId) {
+  if (!confirm('Delete this exam?')) return;
+  await deleteDoc(doc(db, 'classes', selProgClass, 'exams', examId));
+  await loadExams();
+  toast('Exam deleted');
+};
+
+window.showAddExam = function() {
+  document.getElementById('modal-title').textContent = 'Add Exam';
+  document.getElementById('modal-body').innerHTML = `
+    <label style="font-size:12px;font-weight:600;color:var(--gray);display:block;margin-bottom:4px">Subject</label>
+    <input id="ex-subj" placeholder="e.g. Math" style="margin-bottom:10px">
+    <label style="font-size:12px;font-weight:600;color:var(--gray);display:block;margin-bottom:4px">Date</label>
+    <input id="ex-date" type="date" style="margin-bottom:10px">
+    <label style="font-size:12px;font-weight:600;color:var(--gray);display:block;margin-bottom:4px">Total Marks</label>
+    <input id="ex-total" type="number" placeholder="e.g. 100">
+  `;
+  document.getElementById('modal-btns').innerHTML = `
+    <button class="btn-gray" onclick="closeModal()">Cancel</button>
+    <button class="btn-blue" onclick="addExam()">Add Exam</button>
+  `;
+  document.getElementById('modal').style.display = 'flex';
+};
+
+window.addExam = async function() {
+  const subj = document.getElementById('ex-subj').value.trim();
+  const date = document.getElementById('ex-date').value;
+  const total = parseFloat(document.getElementById('ex-total').value);
+  if (!subj || !total) { toast('Fill all fields!'); return; }
+  await addDoc(collection(db, 'classes', selProgClass, 'exams'), {subject:subj, date, total, createdAt: new Date().toISOString()});
+  closeModal();
+  await loadExams();
+  toast('Exam added!');
+};
+
+// ============ REPORT ============
+window.changeReportMonth = function(dir) {
+  reportMonth = new Date(reportMonth.getFullYear(), reportMonth.getMonth()+dir, 1);
+  document.getElementById('report-month-label').textContent = monthLabel(reportMonth);
+  if (selReportClass) loadReport();
+};
+
+function renderReportClassPills() {
+  const el = document.getElementById('report-class-pills');
+  el.innerHTML = classes.map(c =>
+    `<button class="class-pill${selReportClass===c.id?' active':''}" onclick="selectReportClass('${c.id}')">${c.name}</button>`
+  ).join('');
+}
+
+window.selectReportClass = async function(id) {
+  selReportClass = id;
+  renderReportClassPills();
+  await loadReport();
+};
+
+async function loadReport() {
+  if (!selReportClass) return;
+  showLoading('report-content');
+  const stus = students[selReportClass] || [];
+  const mk = monthKey(reportMonth);
+
+  // Attendance
+  let attRec = {};
+  try {
+    const attSnap = await getDoc(doc(db, 'attendance', selReportClass + '_' + mk));
+    if (attSnap.exists()) attRec = attSnap.data().records || {};
+  } catch(e) {}
+
+  const days = daysInMonth(reportMonth);
+
+  // Exams this month
+  const exSnap = await getDocs(collection(db, 'classes', selReportClass, 'exams'));
+  const monthExams = [];
+  exSnap.forEach(d => {
+    const ex = {id: d.id, ...d.data()};
+    if (ex.date && ex.date.startsWith(mk)) monthExams.push(ex);
+  });
+
+  // Marks
+  const mks = {};
+  for (const ex of monthExams) {
+    const mSnap = await getDocs(collection(db, 'classes', selReportClass, 'exams', ex.id, 'marks'));
+    mks[ex.id] = {};
+    mSnap.forEach(d => mks[ex.id][d.id] = d.data().marks);
+  }
+
+  renderReportTable(stus, attRec, days, monthExams, mks);
+}
+
+function renderReportTable(stus, attRec, days, monthExams, mks) {
+  if (!stus.length) { document.getElementById('report-content').innerHTML = '<div class="empty">No students.</div>'; return; }
+
+  let html = `<div class="card"><div class="card-title">Attendance — ${monthLabel(reportMonth)}</div>`;
+  html += '<div style="overflow-x:auto"><table class="report-table"><thead><tr><th class="name-col">Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Attendance %</th></tr></thead><tbody>';
+  stus.forEach(stu => {
+    let p=0,a=0,l=0,total=0;
+    for (let d=1;d<=days;d++) {
+      const v = attRec[stu.id] && attRec[stu.id][d];
+      if (v==='P') p++;
+      else if (v==='A') a++;
+      else if (v==='L') l++;
+      if (v) total++;
+    }
+    const pct = total ? Math.round(p/total*100) : 0;
+    const pctColor = pct>=75?'#16a34a':pct>=50?'#d97706':'#dc2626';
+    html += `<tr>
+      <td class="name-col">${stu.name}</td>
+      <td><span class="badge badge-green">${p}</span></td>
+      <td><span class="badge badge-red">${a}</span></td>
+      <td><span class="badge badge-amber">${l}</span></td>
+      <td><div style="font-weight:700;color:${pctColor}">${pct}%</div><div class="pct-bar"><div class="pct-fill" style="width:${pct}%;background:${pctColor}"></div></div></td>
+    </tr>`;
+  });
+  html += '</tbody></table></div></div>';
+
+  if (monthExams.length) {
+    html += `<div class="card"><div class="card-title">Exam Results — ${monthLabel(reportMonth)}</div>`;
+    html += '<div style="overflow-x:auto"><table class="report-table"><thead><tr><th class="name-col">Student</th>';
+    monthExams.forEach(ex => html += `<th>${ex.subject}<br><span style="font-size:10px;font-weight:400">/${ex.total}</span></th>`);
+    html += '<th>Avg %</th></tr></thead><tbody>';
+    stus.forEach(stu => {
+      html += `<tr><td class="name-col">${stu.name}</td>`;
+      let totalPct = 0, count = 0;
+      monthExams.forEach(ex => {
+        const m = mks[ex.id] && mks[ex.id][stu.id] !== undefined ? mks[ex.id][stu.id] : null;
+        const pct = m !== null ? Math.round(m/ex.total*100) : null;
+        if (pct !== null) { totalPct += pct; count++; }
+        const col = pct===null?'':pct>=80?'#16a34a':pct>=50?'#d97706':'#dc2626';
+        html += `<td style="font-weight:700;color:${col}">${m!==null?m+'<span style="font-size:10px;color:#6b7280"> ('+pct+'%)</span>':'—'}</td>`;
+      });
+      const avg = count ? Math.round(totalPct/count) : null;
+      const avgCol = avg===null?'':avg>=80?'#16a34a':avg>=50?'#d97706':'#dc2626';
+      html += `<td style="font-weight:700;color:${avgCol}">${avg!==null?avg+'%':'—'}</td></tr>`;
+    });
+    html += '</tbody></table></div></div>';
+  } else {
+    html += '<div class="card"><div class="empty">No exams recorded this month.</div></div>';
+  }
+
+  // Print button
+  html += `<button class="btn-blue" style="width:100%;padding:12px;font-size:14px" onclick="printReport()">🖨️ Print / Save as PDF</button>`;
+  document.getElementById('report-content').innerHTML = html;
+}
+
+window.printReport = function() { window.print(); };
+
+// ============ ADMIN ============
+function renderAdminTab() {
+  renderClassList();
+  renderStuClassPills();
+  renderTeacherList();
+}
+
+function renderClassList() {
+  const el = document.getElementById('class-list');
+  if (!classes.length) { el.innerHTML = '<div class="empty">No classes yet.</div>'; return; }
+  el.innerHTML = classes.map(c => `
+    <div class="list-item">
+      <div>
+        <div class="list-item-name">${c.name}</div>
+        <div class="list-item-sub">⏰ ${c.time||'No time set'}</div>
+      </div>
+      <button class="btn-red btn-sm" onclick="deleteClass('${c.id}')">Delete</button>
+    </div>`).join('');
+}
+
+window.addClass = async function() {
+  const name = document.getElementById('inp-class').value.trim();
+  const time = document.getElementById('inp-class-time').value.trim();
+  if (!name) { toast('Enter class name!'); return; }
+  await addDoc(collection(db, 'classes'), {name, time, order: classes.length, createdAt: new Date().toISOString()});
+  document.getElementById('inp-class').value = '';
+  document.getElementById('inp-class-time').value = '';
+  await loadAll();
+  renderClassList();
+  renderAttClassPills();
+  renderProgClassPills();
+  renderReportClassPills();
+  renderStuClassPills();
+  toast('Class added!');
+};
+
+window.deleteClass = async function(id) {
+  if (!confirm('Delete this class and all its data?')) return;
+  await deleteDoc(doc(db, 'classes', id));
+  await loadAll();
+  renderAdminTab();
+  renderAttClassPills();
+  renderProgClassPills();
+  renderReportClassPills();
+  toast('Class deleted');
+};
+
+function renderStuClassPills() {
+  const el = document.getElementById('stu-class-pills');
+  el.innerHTML = classes.map(c =>
+    `<button class="class-pill${selStuClass===c.id?' active':''}" onclick="selectStuClass('${c.id}')">${c.name}</button>`
+  ).join('');
+  renderStudentList();
+}
+
+window.selectStuClass = function(id) {
+  selStuClass = id;
+  renderStuClassPills();
+  document.getElementById('add-student-row').style.display = '';
+};
+
+function renderStudentList() {
+  const el = document.getElementById('student-list');
+  if (!selStuClass) { el.innerHTML = '<div class="empty">Select a class above.</div>'; return; }
+  const stus = students[selStuClass] || [];
+  if (!stus.length) { el.innerHTML = '<div class="empty">No students yet.</div>'; return; }
+  el.innerHTML = stus.map(s => `
+    <div class="list-item">
+      <div>
+        <div class="list-item-name">${s.name}</div>
+        <div class="list-item-sub">📞 ${s.phone||'No phone'}</div>
+      </div>
+      <button class="btn-red btn-sm" onclick="deleteStudent('${s.id}')">Remove</button>
+    </div>`).join('');
+}
+
+window.addStudent = async function() {
+  if (!selStuClass) { toast('Select a class first!'); return; }
+  const name = document.getElementById('inp-stu-name').value.trim();
+  const phone = document.getElementById('inp-stu-phone').value.trim();
+  if (!name) { toast('Enter student name!'); return; }
+  await addDoc(collection(db, 'classes', selStuClass, 'students'), {name, phone, createdAt: new Date().toISOString()});
+  document.getElementById('inp-stu-name').value = '';
+  document.getElementById('inp-stu-phone').value = '';
+  await loadAll();
+  renderStudentList();
+  toast('Student added!');
+};
+
+window.deleteStudent = async function(stuId) {
+  if (!confirm('Remove this student?')) return;
+  await deleteDoc(doc(db, 'classes', selStuClass, 'students', stuId));
+  await loadAll();
+  renderStudentList();
+  toast('Student removed');
+};
+
+function renderTeacherList() {
+  const el = document.getElementById('teacher-list-admin');
+  if (!teachers.length) { el.innerHTML = '<div class="empty">No teachers added yet.</div>'; return; }
+  el.innerHTML = teachers.map(t => `
+    <div class="teacher-item">
+      <div class="teacher-item-info">
+        <div class="teacher-item-name">${t.name||'Teacher'}</div>
+        <div class="teacher-item-email">${t.email}</div>
+      </div>
+      <button class="btn-red btn-sm" onclick="removeTeacher('${t.id}')">Remove</button>
+    </div>`).join('');
+}
+
+window.addTeacher = async function() {
+  const email = document.getElementById('inp-t-email').value.trim();
+  const pass = document.getElementById('inp-t-pass').value;
+  const name = document.getElementById('inp-t-name').value.trim();
+  if (!email || !pass || !name) { toast('Fill all fields!'); return; }
+  if (pass.length < 6) { toast('Password must be at least 6 characters!'); return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await setDoc(doc(db, 'users', cred.user.uid), {email, name, role:'teacher'});
+    // Re-login as admin (creating user logs in as new user)
+    const adminEmail = currentUser.email;
+    const adminPass = prompt('Re-enter YOUR admin password to stay logged in:');
+    if (adminPass) await signInWithEmailAndPassword(auth, adminEmail, adminPass);
+    document.getElementById('inp-t-email').value = '';
+    document.getElementById('inp-t-pass').value = '';
+    document.getElementById('inp-t-name').value = '';
+    await loadAll();
+    renderTeacherList();
+    toast('Teacher added!');
+  } catch(e) {
+    toast('Error: ' + e.message);
+  }
+};
+
+window.removeTeacher = async function(id) {
+  if (!confirm('Remove this teacher access?')) return;
+  await deleteDoc(doc(db, 'users', id));
+  await loadAll();
+  renderTeacherList();
+  toast('Teacher removed');
+};
+
+// EXPOSE globals
+window.changeMonth = window.changeMonth;
+window.changeReportMonth = window.changeReportMonth;
+window.cycleAtt = window.cycleAtt;
+window.saveMarks = window.saveMarks;
+window.showAddExam = window.showAddExam;
+window.addExam = window.addExam;
+window.deleteExam = window.deleteExam;
+window.selectAttClass = window.selectAttClass;
+window.selectProgClass = window.selectProgClass;
+window.selectReportClass = window.selectReportClass;
+window.selectStuClass = window.selectStuClass;
+window.printReport = window.printReport;
+
+</script>
+</body>
+</html>
